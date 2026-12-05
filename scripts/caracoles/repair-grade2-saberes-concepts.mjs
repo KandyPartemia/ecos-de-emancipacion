@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 // Topic boundaries checked against the current textbook index, pp. 9-13.
-const topics = {
+let topics = {
   14: [16, 'Construcción de polígonos regulares'],
   22: [26, 'Propiedades de los exponentes para la resolución de operaciones algebraicas'],
   27: [32, 'Desigualdades con expresiones algebraicas'],
@@ -38,7 +38,7 @@ const topics = {
   316: [325, 'Electromagnetismo'],
 };
 // Columns reviewed in POS_SyPC_2; ends are limited to the assigned portion when clear.
-const assignments = {
+let assignments = {
   1: [265], 2: [98, 265], 3: [152], 5: [22], 6: [245, [249,252]],
   7: [239, [257,259]], 8: [198, [269,275]], 9: [80,269], 10: [269],
   11: [69,106,195], 12: [41,106,195], 13: [126,278],
@@ -47,12 +47,38 @@ const assignments = {
   22: [300,[316,319]], 24: [22,316], 26: [47], 28: [121], 29: [222,257],
   31: [62,249], 32: [14], 38: [103], 39: [27,69,162], 42: [106],
 };
+const field = process.argv[2] ?? 'saberes-y-pensamiento-cientifico';
+assert.ok(['saberes-y-pensamiento-cientifico', 'lenguajes'].includes(field));
+if (field === 'lenguajes') {
+  topics = {
+    12: [20, 'El comentario crítico de una obra literaria como instrumento para la reflexión personal'],
+    21: [28, 'La diversidad del español mexicano'],
+    29: [36, 'El debate y su función para solucionar problemas sociales'],
+    52: [58, 'La autobiografía y la crónica como vehículos para el conocimiento personal y comunitario'],
+    68: [75, 'Valoración de textos tradicionales y contemporáneos'],
+    125: [134, 'El trabajo comunitario y las formas de construir acuerdos en los pueblos indígenas'],
+    145: [153, 'Pueblos indígenas y afrodescendientes de México y el mundo'],
+    163: [171, 'La expresión de ideas para la construcción de una sociedad incluyente'],
+    187: [194, 'Rasgos identitarios y diálogos de los pueblos indígenas'],
+    216: [221, 'El lenguaje a través de hablantes nativos y no nativos'],
+    227: [230, 'Los textos narrativos como formas para conocer el pasado'],
+    249: [256, 'Artivismo con impacto ambiental y reconciliación'],
+    257: [264, 'Colectivos y proyectos artísticos en contextos rurales y urbanos'],
+    309: [314, 'To\'on, palabra maya para nombrar el “nosotros”'],
+  };
+  assignments = {
+    2: [[21,26],145], 4: [21,163], 6: [187], 7: [[12,17]], 10: [21], 12: [227],
+    13: [29], 14: [12], 15: [309], 18: [[249,255]], 21: [257], 22: [68],
+    25: [52,[249,255]], 26: [249], 27: [68,[216,218]], 28: [[12,16]], 29: [216],
+    31: [[12,16]], 33: [125], 36: [257], 39: [216], 45: [[257,259]],
+  };
+}
 const root = new URL('../../public/caracoles/data/curricular-development/', import.meta.url);
 let added = 0;
 let corrected = 0;
 const files = [];
 for (let ppa = 1; ppa <= 15; ppa++) {
-  const path = new URL(`grade-2-saberes-y-pensamiento-cientifico-ppa-${ppa}.json`, root);
+  const path = new URL(`grade-2-${field}-ppa-${ppa}.json`, root);
   const raw = readFileSync(path, 'utf8');
   const data = JSON.parse(raw);
   const before = [added, corrected];
@@ -64,7 +90,7 @@ for (let ppa = 1; ppa <= 15; ppa++) {
       const endPage = limit ?? boundary;
       assert.ok(endPage >= startPage && endPage <= boundary);
       const reference = {
-        materialId: 'grade-2-conceptos-saberes-y-pensamiento-cientifico-segundo-grado',
+        materialId: `grade-2-conceptos-${field}-segundo-grado`,
         topicTitle, startPage, endPage,
         pagesLabel: startPage === endPage ? `p. ${startPage}` : `pp. ${startPage}-${endPage}`,
         status: 'confirmed-current-edition-full-range',
