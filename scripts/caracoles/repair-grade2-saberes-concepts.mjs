@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+// Topic boundaries checked against the current textbook index, pp. 9-13.
+const topics = {
+  14: [16, 'Construcción de polígonos regulares'],
+  22: [26, 'Propiedades de los exponentes para la resolución de operaciones algebraicas'],
+  27: [32, 'Desigualdades con expresiones algebraicas'],
+  33: [40, 'Sistemas de dos ecuaciones lineales con dos incógnitas'],
+  41: [46, 'La proporcionalidad inversa de dos magnitudes o cantidades y su representación'],
+  47: [51, 'Construcción a escala de triángulos, cuadriláteros y polígonos regulares o irregulares'],
+  62: [68, 'Múltiplos y submúltiplos de sistemas de medidas'],
+  69: [79, 'Perímetro y área de figuras compuestas'],
+  80: [84, 'Recolección, registro, análisis y comunicación de datos'],
+  98: [102, 'Experimentos aleatorios y registro de los resultados'],
+  103: [105, 'Medición de probabilidad, su equivalencia y representación'],
+  106: [111, 'Sucesiones cuadráticas'],
+  115: [120, 'Aplicaciones de la hidrostática'],
+  121: [125, 'Cambio climático'],
+  126: [131, 'Cinemática'],
+  152: [161, 'Desarrollo científico y tecnológico'],
+  162: [168, 'Dinámica del Sistema Solar'],
+  177: [181, 'Energía solar'],
+  190: [194, 'Equilibrio'],
+  195: [197, 'Equilibrio térmico'],
+  198: [203, 'Estructura de la materia'],
+  208: [221, 'Fuentes de energía'],
+  222: [225, 'Gases que contribuyen al efecto invernadero'],
+  239: [244, 'Materiales para mejorar la calidad de vida'],
+  245: [248, 'Medidas en la comunidad'],
+  249: [256, 'Metrología'],
+  257: [260, 'Medidas de mitigación y adaptación en tu comunidad ante el cambio climático'],
+  265: [268, 'Resolución de problemas'],
+  269: [277, 'La conformación de la materia'],
+  278: [289, 'Dinámica'],
+  290: [299, 'Hidrostática'],
+  300: [315, 'Electricidad'],
+  316: [325, 'Electromagnetismo'],
+};
+// Columns reviewed in POS_SyPC_2; ends are limited to the assigned portion when clear.
+const assignments = {
+  1: [265], 2: [98, 265], 3: [152], 5: [22], 6: [245, [249,252]],
+  7: [239, [257,259]], 8: [198, [269,275]], 9: [80,269], 10: [269],
+  11: [69,106,195], 12: [41,106,195], 13: [126,278],
+  14: [33,47,[106,110],126,[278,286],249], 15: [22], 16: [290],
+  17: [115,290], 18: [69,115,190,290], 20: [208,222,[257,259]], 21: [177],
+  22: [300,[316,319]], 24: [22,316], 26: [47], 28: [121], 29: [222,257],
+  31: [62,249], 32: [14], 38: [103], 39: [27,69,162], 42: [106],
+};
+const root = new URL('../../public/caracoles/data/curricular-development/', import.meta.url);
+let added = 0;
+let corrected = 0;
+const files = [];
+for (let ppa = 1; ppa <= 15; ppa++) {
+  const path = new URL(`grade-2-saberes-y-pensamiento-cientifico-ppa-${ppa}.json`, root);
+  const raw = readFileSync(path, 'utf8');
+  const data = JSON.parse(raw);
+  const before = [added, corrected];
+  for (const pa of data.development.academicProjects) {
+    const refs = pa.sourcePages.conceptBook;
+    for (const item of assignments[pa.academicProjectNumber] ?? []) {
+      const [startPage, limit] = Array.isArray(item) ? item : [item];
+      const [boundary, topicTitle] = topics[startPage];
+      const endPage = limit ?? boundary;
+      assert.ok(endPage >= startPage && endPage <= boundary);
+      const reference = {
+        materialId: 'grade-2-conceptos-saberes-y-pensamiento-cientifico-segundo-grado',
+        topicTitle, startPage, endPage,
+        pagesLabel: startPage === endPage ? `p. ${startPage}` : `pp. ${startPage}-${endPage}`,
+        status: 'confirmed-current-edition-full-range',
+      };
+      const index = refs.findIndex(ref => ref.startPage === startPage);
+      if (index < 0) { refs.push(reference); added++; }
+      else if (refs[index].topicTitle !== topicTitle || refs[index].endPage !== endPage) {
+        refs[index] = reference; corrected++;
+      }
+    }
+  }
+  if (added === before[0] && corrected === before[1]) continue;
+  const omit = (key, value) => key === 'conceptBook' ? undefined : value;
+  assert.equal(JSON.stringify(data, omit), JSON.stringify(JSON.parse(raw), omit));
+  const next = JSON.stringify(data, null, 2) + '\n';
+  writeFileSync(path, raw.includes('\r\n') ? next.replaceAll('\n', '\r\n') : next);
+  files.push(ppa);
+}
+console.log({ added, corrected, files });
