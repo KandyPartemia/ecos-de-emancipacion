@@ -49,7 +49,7 @@ let assignments = {
 };
 const field = process.argv[2] ?? 'saberes-y-pensamiento-cientifico';
 const grade = process.argv[3] ?? '2';
-assert.ok(['saberes-y-pensamiento-cientifico', 'lenguajes', 'etica-naturaleza-y-sociedades'].includes(field));
+assert.ok(['saberes-y-pensamiento-cientifico', 'lenguajes', 'etica-naturaleza-y-sociedades', 'de-lo-humano-y-lo-comunitario'].includes(field));
 if (field === 'lenguajes') {
   topics = {
     12: [20, 'El comentario crítico de una obra literaria como instrumento para la reflexión personal'],
@@ -78,12 +78,15 @@ if (grade === '1' && field === 'saberes-y-pensamiento-cientifico') {
   topics = {
     70: [73, 'Introducción a la medición y el cálculo'],
     80: [81, 'Lenguaje algebraico'],
+    90: [94, 'Análisis de dispersión de datos'],
     108: [119, 'Obtención y representación de información'],
     144: [153, 'Procedimientos de conteo en matemáticas'],
+    159: [169, 'Proporcionalidad y no proporcionalidad'],
     189: [191, 'Trazo de círculos'],
     192: [198, 'Biodiversidad local'],
+    234: [240, 'Enfermedades no transmisibles: obesidad y diabetes'],
   };
-  assignments = { 3: [108], 10: [144], 17: [[108,112]], 18: [70], 23: [108],
+  assignments = { 3: [108], 7: [90,234], 8: [90,234], 10: [144], 17: [108,159], 18: [70], 23: [108],
     28: [80], 29: [189], 30: [[108,112]], 45: [192] };
 } else if (grade === '1' && field === 'etica-naturaleza-y-sociedades') {
   topics = {
@@ -94,6 +97,25 @@ if (grade === '1' && field === 'saberes-y-pensamiento-cientifico') {
     323: [331, 'Movimientos sociales y los derechos humanos en México'],
   };
   assignments = { 5: [30], 13: [54], 25: [201], 26: [323], 32: [323], 34: [308] };
+} else if (grade === '1' && field === 'lenguajes') {
+  topics = {
+    122: [126, 'Las lenguas indígenas y sus recursos lingüísticos'],
+    181: [183, 'La narración de sucesos significativos de la comunidad en lenguas indígenas'],
+  };
+  assignments = { 9: [122,181] };
+} else if (grade === '3' && field === 'etica-naturaleza-y-sociedades') {
+  topics = {
+    80: [86, 'El impacto del pensamiento ilustrado en Occidente'],
+    106: [113, 'Las revoluciones liberales del siglo XIX en Europa'],
+  };
+  assignments = { 16: [80,106], 22: [106], 24: [106] };
+} else if (grade === '3' && field === 'de-lo-humano-y-lo-comunitario') {
+  topics = {
+    12: [17, 'Aplicación de las formas de organización en mi comunidad'],
+    64: [70, 'Emprendimientos comunitarios'],
+    235: [238, 'La toma de decisiones'],
+  };
+  assignments = { 3: [235], 5: [12,64], 6: [235], 10: [12], 12: [12] };
 } else if (grade === '3' && field === 'saberes-y-pensamiento-cientifico') {
   topics = {
     63: [67, 'Lectura, interpretación y comunicación de gráficas estadísticas'],
@@ -119,7 +141,7 @@ const root = new URL('../../public/caracoles/data/curricular-development/', impo
 let added = 0;
 let corrected = 0;
 const files = [];
-for (let ppa = 1; ppa <= (field.startsWith('etica') ? 12 : 15); ppa++) {
+for (let ppa = 1; ppa <= (field.startsWith('etica') ? 12 : field.startsWith('de-lo') ? 6 : 15); ppa++) {
   const path = new URL(`grade-${grade}-${field}-ppa-${ppa}.json`, root);
   const raw = readFileSync(path, 'utf8');
   const data = JSON.parse(raw);
