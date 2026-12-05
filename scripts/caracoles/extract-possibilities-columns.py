@@ -14,6 +14,7 @@ logging.getLogger("pypdf").setLevel(logging.ERROR)
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOT = ROOT / "content" / "caracoles" / "source-pdfs"
 OUTPUT = ROOT / "tmp" / "caracoles-possibilities-columns.json"
+DATABASES = ROOT / "tmp" / "possibilities-databases"
 
 GRADE_DIRS = {
     "primer-grado": "1",
@@ -85,12 +86,6 @@ def split_columns(pdf_page, top):
     return columns
 
 
-def append_continuation(columns, pdf_page):
-    continuation_columns = split_columns(pdf_page, float(pdf_page.height) * 0.03)
-    for index in range(3):
-        columns[index].extend(["", *continuation_columns[index]])
-
-
 def meaningful_blocks(lines):
     blocks = []
     current = []
@@ -140,7 +135,9 @@ def parse_sources(lines):
             if not line:
                 continue
 
-        if re.search(r"Proyecto Acad[eé]mico|Video PPA:|\bPPA\s*\d+|\b[12] de [12]\b", line, re.I):
+        if re.fullmatch(r"(?:\d+|\d+\s+de\s+\d+)", line, re.I):
+            continue
+        if re.search(r"Proyecto Acad[eé]mico|Video PPA:|\bPPA\s*\d+", line, re.I):
             buffer = []
             bullet_buffer = False
             continue
@@ -245,11 +242,16 @@ for grade_dir, grade in GRADE_DIRS.items():
         reader = PdfReader(str(pdf_path))
         layout_reader = pdfplumber.open(str(pdf_path))
         field = field_from_path(pdf_path)
+        file_start = len(records)
+        warning_start = len(warnings)
+        pages = [clean(page.extract_text() or "") for page in reader.pages]
+        starts = [i for i, page in enumerate(pages) if is_real_start(page)]
+        next_start = dict(zip(starts, starts[1:] + [len(pages)]))
         seen_project_numbers = set()
         page_index = 0
         while page_index < len(reader.pages):
             page = reader.pages[page_index]
-            plain = clean(page.extract_text() or "")
+            plain = pages[page_index]
             if not is_real_start(plain):
                 page_index += 1
                 continue
@@ -275,8 +277,24 @@ for grade_dir, grade in GRADE_DIRS.items():
             # the first curricular reference in each column.
             columns = split_columns(layout_reader.pages[page_index], float(layout_reader.pages[page_index].height) * 0.39)
             page_count_match = re.search(r"\b1 de (\d+)\b", plain)
-            table_page_count = int(page_count_match.group(1)) if page_count_match else 1
+            declared = int(page_count_match.group(1)) if page_count_match else None
+            boundary = next_start[page_index]
+            boundary = next((
+                i for i in range(page_index + 1, boundary)
+                if re.search(r"Videos\s+acad[eé]micos\s*\|\s*Trimestre", pages[i], re.I)
+            ), boundary)
+            table_page_count = boundary - page_index
+            if boundary == len(pages):
+                table_page_count = min(table_page_count, declared or 1)
+                while page_index + table_page_count < boundary and re.search(
+                    r"\bpp?\.\s*\d+|Múltiples Lenguajes",
+                    pages[page_index + table_page_count], re.I,
+                ):
+                    table_page_count += 1
+            if declared is not None and declared != table_page_count:
+                warnings.append(f"{pdf_path.name} p. {page_index + 1}: {declared} declared, {table_page_count} scanned")
             reviewed_pages = [page_index + 1]
+            column_evidence = [[{"page": page_index + 1, "lines": lines.copy()}] for lines in columns]
 
             for continuation_offset in range(1, table_page_count):
                 continuation_index = page_index + continuation_offset
@@ -286,7 +304,11 @@ for grade_dir, grade in GRADE_DIRS.items():
                         f"faltó la continuación {continuation_offset + 1} de {table_page_count}"
                     )
                     break
-                append_continuation(columns, layout_reader.pages[continuation_index])
+                pdf_page = layout_reader.pages[continuation_index]
+                continuation = split_columns(pdf_page, float(pdf_page.height) * 0.03)
+                for index, lines in enumerate(continuation):
+                    columns[index].extend(lines)
+                    column_evidence[index].append({"page": continuation_index + 1, "lines": lines})
                 reviewed_pages.append(continuation_index + 1)
 
             unicode_source = plain
@@ -317,6 +339,8 @@ for grade_dir, grade in GRADE_DIRS.items():
                         "product": product,
                         "column": column_index + 1,
                         "possibilitiesPages": reviewed_pages,
+                        "declaredTablePages": declared,
+                        "columnEvidence": column_evidence[column_index],
                         "conceptBook": concepts,
                         "multiplesLenguajes": multiples,
                         "sourcePdf": str(pdf_path.relative_to(ROOT)).replace("\\", "/"),
@@ -325,6 +349,17 @@ for grade_dir, grade in GRADE_DIRS.items():
 
             page_index += table_page_count
         layout_reader.close()
+        DATABASES.mkdir(parents=True, exist_ok=True)
+        (DATABASES / f"{pdf_path.stem}.json").write_text(
+            json.dumps({
+                "grade": grade,
+                "field": field,
+                "status": "extracted-needs-textbook-validation",
+                "records": records[file_start:],
+                "warnings": warnings[warning_start:],
+            }, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 OUTPUT.write_text(
