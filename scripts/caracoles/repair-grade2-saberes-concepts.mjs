@@ -96,17 +96,21 @@ if (grade === '1' && field === 'saberes-y-pensamiento-cientifico') {
   assignments = { 5: [30], 13: [54], 25: [201], 26: [323], 32: [323], 34: [308] };
 } else if (grade === '3' && field === 'saberes-y-pensamiento-cientifico') {
   topics = {
+    63: [67, 'Lectura, interpretación y comunicación de gráficas estadísticas'],
+    82: [88, 'Eventos independientes y dependientes, y cálculo de su probabilidad de ocurrencia'],
+    89: [92, 'Regla de la suma para el cálculo de probabilidades'],
     105: [108, 'Resolución de problemas cuyo planteamiento es una ecuación cuadrática'],
     170: [177, 'Concentración de los contaminantes'],
     178: [191, 'Concentración en mezclas'],
     269: [274, 'Reacción química'],
-    299: [304, 'Sustentabilidad'],
+    299: [306, 'Sustentabilidad'],
     307: [310, 'Termoquímica'],
-    315: [316, 'Usos y beneficios de las reacciones químicas'],
+    315: [318, 'Usos y beneficios de las reacciones químicas'],
     319: [330, 'Las vitaminas, los minerales y el agua'],
   };
-  assignments = { 10: [178], 11: [178], 13: [105,170,299], 20: [319],
-    30: [307,315], 37: [299,315], 38: [269,299,315], 39: [299,315] };
+  assignments = { 3: [299], 10: [178], 11: [178], 13: [63,105,170,299], 20: [319],
+    22: [63], 23: [63], 26: [63], 30: [82,89,307,315],
+    37: [63,299,315], 38: [63,269,299,315], 39: [63,299,315] };
 } else {
   assert.equal(grade, '2');
   assert.notEqual(field, 'etica-naturaleza-y-sociedades');
