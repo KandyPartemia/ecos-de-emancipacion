@@ -39,11 +39,13 @@ export type AcademicProjectRecord = {
     };
     fieldTextbook?: {
       book?: string;
+      readings?: { title?: string; pages: string }[];
       pages?: string[];
       status?: ProjectSourceStatus;
     };
     multiplesLenguajes?: {
       title?: string;
+      readings?: { title?: string; pages: string }[];
       pages?: string[];
       status?: ProjectSourceStatus;
     };

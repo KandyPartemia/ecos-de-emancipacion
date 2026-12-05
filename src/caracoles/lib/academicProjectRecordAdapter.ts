@@ -729,6 +729,10 @@ function bundlePageGroup(entries: CurricularSourcePageEntry[] | undefined, defau
   return {
     label: confirmedEntries[0]?.label || defaultLabel,
     pages: confirmedEntries.map((entry) => pagesLabelFromEntry(entry)).filter(Boolean),
+    readings: confirmedEntries.map((entry) => ({
+      title: entry.topicTitle,
+      pages: pagesLabelFromEntry(entry),
+    })).filter((entry) => entry.title || entry.pages),
     status: 'confirmed' as const,
   };
 }
@@ -1549,6 +1553,7 @@ function bundleSourcePages(project: AcademicProject, view: CurricularDevelopment
       fieldTextbook: fieldTextbook
         ? {
             book: fieldTextbook.label || project.field,
+            readings: fieldTextbook.readings,
             pages: fieldTextbook.pages,
             status: fieldTextbook.status,
           }
@@ -1559,6 +1564,7 @@ function bundleSourcePages(project: AcademicProject, view: CurricularDevelopment
               (bundle?.multiplesLenguajes ?? []).find((entry) => sourceStatus(entry.status) === 'confirmed')?.topicTitle ||
               'Múltiples Lenguajes',
             pages: multiples.pages,
+            readings: multiples.readings,
             status: multiples.status,
           }
         : undefined,

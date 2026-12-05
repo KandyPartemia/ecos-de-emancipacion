@@ -743,14 +743,16 @@ function BookGroup({
   label,
   title,
   pages,
+  readings,
   status,
 }: {
   label: string;
   title?: string;
   pages?: string[];
+  readings?: { title?: string; pages: string }[];
   status?: 'confirmed' | 'caution' | 'pending';
 }) {
-  if (!title && !pages?.length) {
+  if (!title && !pages?.length && !readings?.length) {
     return (
       <div className="min-w-0 max-w-full rounded-2xl bg-[#f5efe4] p-4 text-sm leading-7 text-[#675c51]">
         <p className="font-bold uppercase tracking-[0.14em] text-[#8f4d32]">{label}</p>
@@ -766,7 +768,18 @@ function BookGroup({
         {status ? <SourceStatusBadge status={status} /> : null}
       </div>
       {title ? <p className="mt-2 break-words text-base font-semibold text-[#241a12] [overflow-wrap:anywhere]">{title}</p> : null}
-      {pages?.length ? <p className="mt-2 break-words text-sm leading-7 text-[#675c51] [overflow-wrap:anywhere]">{pages.join(' · ')}</p> : null}
+      {readings?.length ? (
+        <ul className="mt-2 divide-y divide-[#e0d6c5]">
+          {readings.map((reading, index) => (
+            <li key={index} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-sm">
+              <span className="min-w-0 text-[#241a12] [overflow-wrap:anywhere]">{reading.title || 'Lectura sin título registrado'}</span>
+              {reading.pages ? <span className="shrink-0 text-[#675c51]">{reading.pages}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : pages?.length ? (
+        <p className="mt-2 break-words text-sm leading-7 text-[#675c51] [overflow-wrap:anywhere]">{pages.join(' · ')}</p>
+      ) : null}
     </div>
   );
 }
@@ -1843,12 +1856,14 @@ function ProjectDashboard({
           <BookGroup
             label="Libro del campo formativo"
             title={record.sourcePages.fieldTextbook?.book}
+            readings={record.sourcePages.fieldTextbook?.readings}
             pages={record.sourcePages.fieldTextbook?.pages}
             status={record.sourcePages.fieldTextbook?.status}
           />
           <BookGroup
             label="Múltiples lenguajes"
-            title={record.sourcePages.multiplesLenguajes?.title}
+            title={record.sourcePages.multiplesLenguajes?.readings?.length ? undefined : record.sourcePages.multiplesLenguajes?.title}
+            readings={record.sourcePages.multiplesLenguajes?.readings}
             pages={record.sourcePages.multiplesLenguajes?.pages}
             status={record.sourcePages.multiplesLenguajes?.status}
           />
