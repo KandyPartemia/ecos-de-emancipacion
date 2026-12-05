@@ -94,6 +94,19 @@ if (grade === '1' && field === 'saberes-y-pensamiento-cientifico') {
     323: [331, 'Movimientos sociales y los derechos humanos en México'],
   };
   assignments = { 5: [30], 13: [54], 25: [201], 26: [323], 32: [323], 34: [308] };
+} else if (grade === '3' && field === 'saberes-y-pensamiento-cientifico') {
+  topics = {
+    105: [108, 'Resolución de problemas cuyo planteamiento es una ecuación cuadrática'],
+    170: [177, 'Concentración de los contaminantes'],
+    178: [191, 'Concentración en mezclas'],
+    269: [274, 'Reacción química'],
+    299: [304, 'Sustentabilidad'],
+    307: [310, 'Termoquímica'],
+    315: [316, 'Usos y beneficios de las reacciones químicas'],
+    319: [330, 'Las vitaminas, los minerales y el agua'],
+  };
+  assignments = { 10: [178], 11: [178], 13: [105,170,299], 20: [319],
+    30: [307,315], 37: [299,315], 38: [269,299,315], 39: [299,315] };
 } else {
   assert.equal(grade, '2');
   assert.notEqual(field, 'etica-naturaleza-y-sociedades');
@@ -115,7 +128,7 @@ for (let ppa = 1; ppa <= (field.startsWith('etica') ? 12 : 15); ppa++) {
       const endPage = limit ?? boundary;
       assert.ok(endPage >= startPage && endPage <= boundary);
       const reference = {
-        materialId: `grade-${grade}-conceptos-${field}-${grade === '1' ? 'primer' : 'segundo'}-grado`,
+        materialId: `grade-${grade}-conceptos-${field}-${{1:'primer',2:'segundo',3:'tercer'}[grade]}-grado`,
         topicTitle, startPage, endPage,
         pagesLabel: startPage === endPage ? `p. ${startPage}` : `pp. ${startPage}-${endPage}`,
         status: 'confirmed-current-edition-full-range',
