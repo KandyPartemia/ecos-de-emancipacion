@@ -48,7 +48,8 @@ let assignments = {
   31: [62,249], 32: [14], 38: [103], 39: [27,69,162], 42: [106],
 };
 const field = process.argv[2] ?? 'saberes-y-pensamiento-cientifico';
-assert.ok(['saberes-y-pensamiento-cientifico', 'lenguajes'].includes(field));
+const grade = process.argv[3] ?? '2';
+assert.ok(['saberes-y-pensamiento-cientifico', 'lenguajes', 'etica-naturaleza-y-sociedades'].includes(field));
 if (field === 'lenguajes') {
   topics = {
     12: [20, 'El comentario crítico de una obra literaria como instrumento para la reflexión personal'],
@@ -73,12 +74,36 @@ if (field === 'lenguajes') {
     31: [[12,16]], 33: [125], 36: [257], 39: [216], 45: [[257,259]],
   };
 }
+if (grade === '1' && field === 'saberes-y-pensamiento-cientifico') {
+  topics = {
+    70: [73, 'Introducción a la medición y el cálculo'],
+    80: [81, 'Lenguaje algebraico'],
+    108: [119, 'Obtención y representación de información'],
+    144: [153, 'Procedimientos de conteo en matemáticas'],
+    189: [191, 'Trazo de círculos'],
+    192: [198, 'Biodiversidad local'],
+  };
+  assignments = { 3: [108], 10: [144], 17: [[108,112]], 18: [70], 23: [108],
+    28: [80], 29: [189], 30: [[108,112]], 45: [192] };
+} else if (grade === '1' && field === 'etica-naturaleza-y-sociedades') {
+  topics = {
+    30: [37, 'Características dinámicas de las placas tectónicas'],
+    54: [64, 'Distribución y conformación del relieve'],
+    201: [205, 'Lucha social por la justicia sin discriminación'],
+    308: [309, 'Democracia como forma de organización social'],
+    323: [331, 'Movimientos sociales y los derechos humanos en México'],
+  };
+  assignments = { 5: [30], 13: [54], 25: [201], 26: [323], 32: [323], 34: [308] };
+} else {
+  assert.equal(grade, '2');
+  assert.notEqual(field, 'etica-naturaleza-y-sociedades');
+}
 const root = new URL('../../public/caracoles/data/curricular-development/', import.meta.url);
 let added = 0;
 let corrected = 0;
 const files = [];
-for (let ppa = 1; ppa <= 15; ppa++) {
-  const path = new URL(`grade-2-${field}-ppa-${ppa}.json`, root);
+for (let ppa = 1; ppa <= (field.startsWith('etica') ? 12 : 15); ppa++) {
+  const path = new URL(`grade-${grade}-${field}-ppa-${ppa}.json`, root);
   const raw = readFileSync(path, 'utf8');
   const data = JSON.parse(raw);
   const before = [added, corrected];
@@ -90,7 +115,7 @@ for (let ppa = 1; ppa <= 15; ppa++) {
       const endPage = limit ?? boundary;
       assert.ok(endPage >= startPage && endPage <= boundary);
       const reference = {
-        materialId: `grade-2-conceptos-${field}-segundo-grado`,
+        materialId: `grade-${grade}-conceptos-${field}-${grade === '1' ? 'primer' : 'segundo'}-grado`,
         topicTitle, startPage, endPage,
         pagesLabel: startPage === endPage ? `p. ${startPage}` : `pp. ${startPage}-${endPage}`,
         status: 'confirmed-current-edition-full-range',
